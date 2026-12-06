@@ -1,0 +1,35 @@
+{
+  "themes": {
+    "dark": {
+      "background": "#121110",
+      "surface": "#1b1917",
+      "fg": "#f2eee5",
+      "muted": "#b8b1a5",
+      "accent": "#d8b27c",
+      "ring": "#f2eee5",
+      "line": "#6e675e"
+    },
+    "light": {
+      "background": "#f7f4ec",
+      "surface": "#ffffff",
+      "fg": "#171513",
+      "muted": "#5c554d",
+      "accent": "#855d21",
+      "ring": "#171513",
+      "line": "#8c8478"
+    }
+  },
+  "checks": [
+    { "name": "Dark body text", "color": "fg", "surface": "background", "role": "text" },
+    { "name": "Dark muted text", "color": "muted", "surface": "background", "role": "text" },
+    { "name": "Dark accent label", "color": "accent", "surface": "background", "role": "text" },
+    { "name": "Dark muted on surface", "color": "muted", "surface": "surface", "role": "text" },
+    { "name": "Dark focus ring", "color": "ring", "surface": "background", "neighbors": ["background"], "role": "focus" },
+    { "name": "Dark decorative line", "color": "line", "surface": "background", "role": "boundary" },
+    { "name": "Light body text", "color": "fg", "surface": "background", "role": "text" },
+    { "name": "Light muted text", "color": "muted", "surface": "background", "role": "text" },
+
+    { "name": "Light focus ring", "color": "ring", "surface": "background", "neighbors": ["background"], "role": "focus" },
+    { "name": "Light decorative line", "color": "line", "surface": "background", "role": "boundary" }
+  ]
+}

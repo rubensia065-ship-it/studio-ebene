@@ -1,0 +1,4 @@
+review/
+*.backup.html
+.DS_Store
+Thumbs.db
