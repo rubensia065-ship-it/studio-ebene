@@ -1,0 +1,6 @@
+[
+  { "id": "coupe", "name": "Coupe", "price": 48, "duration": "45 min" },
+  { "id": "couleur", "name": "Couleur", "price": 78, "duration": "1h30 — 2h" },
+  { "id": "soin", "name": "Soin profond", "price": 38, "duration": "30 min" },
+  { "id": "brushing", "name": "Brushing", "price": 32, "duration": "30 — 45 min" }
+]

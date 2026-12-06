@@ -259,7 +259,10 @@
             <p class="page-date" id="today-label"></p>
           </div>
           <div class="page-actions">
-            <button class="btn btn-ghost" type="button" id="reset-btn">Réinitialiser les données</button>
+            <button class="btn btn-ghost" type="button" id="export-btn">Exporter JSON</button>
+            <button class="btn btn-ghost" type="button" id="import-btn">Importer JSON</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+            <button class="btn btn-ghost" type="button" id="reset-btn">Réinitialiser</button>
             <button class="btn btn-primary" type="button" id="new-btn">Nouveau rendez-vous</button>
           </div>
         </div>
@@ -416,7 +419,7 @@
     <footer class="admin-footer">
       <div class="admin-footer-inner">
         <span>Studio Ébène — espace d'administration local</span>
-        <span>Les données sont enregistrées dans ce navigateur.</span>
+        <span>Données locales : navigateur + export/import JSON (dossier <code>data/</code>).</span>
       </div>
     </footer>
   </div>
@@ -456,21 +459,38 @@
 
       function uid() { return 'rdv_' + Math.random().toString(36).slice(2, 10); }
 
-      function loadState() {
+      function clone(v) { return JSON.parse(JSON.stringify(v)); }
+      function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+      async function loadDefaultsFromFiles() {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { services: clone(defaultServices), appts: clone(defaultAppts) };
-          var parsed = JSON.parse(raw);
-          if (!parsed.services || !parsed.appts) throw new Error('bad');
-          return parsed;
+          var [sRes, aRes] = await Promise.all([
+            fetch('data/services.json', { cache: 'no-store' }),
+            fetch('data/rendez-vous.json', { cache: 'no-store' })
+          ]);
+          if (!sRes.ok || !aRes.ok) throw new Error('fetch');
+          var services = await sRes.json();
+          var appts = await aRes.json();
+          if (!Array.isArray(services) || !Array.isArray(appts)) throw new Error('format');
+          return { services: services, appts: appts };
         } catch (e) {
           return { services: clone(defaultServices), appts: clone(defaultAppts) };
         }
       }
-      function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-      function clone(v) { return JSON.parse(JSON.stringify(v)); }
 
-      var state = loadState();
+      function loadStateSync() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed.services || !parsed.appts) throw new Error('bad');
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      var state = loadStateSync() || { services: clone(defaultServices), appts: clone(defaultAppts) };
 
       // Elements
       var loginShell = document.getElementById('login-shell');
@@ -502,7 +522,15 @@
         app.setAttribute('aria-hidden', 'true');
       }
 
-      if (sessionStorage.getItem(SESSION_KEY) === '1') showApp();
+      async function boot() {
+        var stored = loadStateSync();
+        if (!stored) {
+          state = await loadDefaultsFromFiles();
+          saveState();
+        }
+        if (sessionStorage.getItem(SESSION_KEY) === '1') showApp();
+      }
+      boot();
 
       loginForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -728,12 +756,51 @@
         setTimeout(function () { document.getElementById('services-note').textContent = ''; }, 2000);
       });
 
-      document.getElementById('reset-btn').addEventListener('click', function () {
+      document.getElementById('reset-btn').addEventListener('click', async function () {
         if (!window.confirm('Réinitialiser les rendez-vous et services par défaut ?')) return;
-        state = { services: clone(defaultServices), appts: clone(defaultAppts) };
+        state = await loadDefaultsFromFiles();
         saveState();
         resetForm();
         render();
+      });
+
+      document.getElementById('export-btn').addEventListener('click', function () {
+        var data = JSON.stringify(state, null, 2);
+        var blob = new Blob([data], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'studio-ebene-donnees.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        formNote.textContent = 'Export JSON téléchargé. Vous pouvez l’enregistrer dans le dossier data/.';
+        setTimeout(function(){ formNote.textContent = ''; }, 2800);
+      });
+
+      var importFile = document.getElementById('import-file');
+      document.getElementById('import-btn').addEventListener('click', function () { importFile.click(); });
+      importFile.addEventListener('change', function () {
+        var file = importFile.files && importFile.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !Array.isArray(parsed.services) || !Array.isArray(parsed.appts)) throw new Error('format');
+            state = parsed;
+            saveState();
+            resetForm();
+            render();
+            formNote.textContent = 'Données importées.';
+          } catch (e) {
+            window.alert('Fichier JSON invalide.');
+          }
+          importFile.value = '';
+          setTimeout(function(){ formNote.textContent = ''; }, 2200);
+        };
+        reader.readAsText(file);
       });
 
       // Set defaults

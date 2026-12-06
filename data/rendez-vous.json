@@ -1,0 +1,46 @@
+[
+  {
+    "id": "rdv_1001",
+    "client": "Camille Martin",
+    "phone": "06 42 18 55 09",
+    "service": "Coupe",
+    "date": "2026-12-07",
+    "time": "10:00",
+    "status": "Confirmé",
+    "price": 48,
+    "note": "Carré court"
+  },
+  {
+    "id": "rdv_1002",
+    "client": "Sarah Benali",
+    "phone": "07 61 33 20 14",
+    "service": "Couleur",
+    "date": "2026-12-07",
+    "time": "14:30",
+    "status": "En attente",
+    "price": 78,
+    "note": "Balayage naturel"
+  },
+  {
+    "id": "rdv_1003",
+    "client": "Lina Rousseau",
+    "phone": "06 15 90 44 82",
+    "service": "Brushing",
+    "date": "2026-12-08",
+    "time": "11:00",
+    "status": "Confirmé",
+    "price": 32,
+    "note": ""
+  },
+  {
+    "id": "rdv_1004",
+    "client": "Nadia Petit",
+    "phone": "06 88 24 10 73",
+    "service": "Soin profond",
+    "date": "2026-12-08",
+    "time": "16:00",
+    "status": "En attente",
+    "price": 38,
+    "note": "Cheveux secs"
+  }
+]
